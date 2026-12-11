@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>일본 후쿠오카 맛집(japansaga) 카페 글 관리 및 연동 페이지</title>
+<meta name="description" content="일본 후쿠오카 맛집(japansaga) 네이버 카페의 글 관리 및 연동 페이지입니다.">
+<meta name="robots" content="noindex, nofollow">
+<style>
+  :root{
+    --naver:#03C75A;
+    --naver-dark:#02b351;
+    --ink:#111827;
+    --sub:#6b7280;
+    --line:#e5e7eb;
+    --bg:#f4f6f8;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic","맑은 고딕","Segoe UI",Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    line-height:1.55;
+  }
+  .wrap{max-width:560px;margin:0 auto;padding:36px 20px 40px;}
+
+  .brand{display:flex;align-items:center;gap:10px;margin-bottom:26px;}
+  .brand .mark{
+    width:34px;height:34px;border-radius:10px;background:var(--naver);
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 4px 10px rgba(3,199,90,.25);
+  }
+  .brand .mark svg{width:17px;height:17px;display:block;}
+  .brand .name{font-size:14px;font-weight:700;letter-spacing:.2px;color:#374151;}
+  .brand .name span{color:var(--sub);font-weight:500;}
+
+  h1{font-size:25px;line-height:1.38;letter-spacing:-.5px;font-weight:800;margin:0 0 10px;}
+  h1 em{font-style:normal;color:var(--naver);}
+  .lead{font-size:14.5px;color:var(--sub);margin:0 0 26px;letter-spacing:-.1px;}
+
+  .card{
+    background:#fff;border:1px solid var(--line);border-radius:18px;
+    padding:26px 24px;box-shadow:0 1px 2px rgba(17,24,39,.04),0 12px 28px -18px rgba(17,24,39,.18);
+  }
+  .card + .card{margin-top:16px;}
+
+  .card h2{font-size:15px;font-weight:700;margin:0 0 6px;letter-spacing:-.2px;}
+  .card p.p{margin:0 0 18px;font-size:13.5px;color:var(--sub);}
+
+  .btn-naver{
+    display:flex;align-items:center;justify-content:center;gap:9px;
+    width:100%;height:54px;border:0;border-radius:10px;background:var(--naver);
+    color:#fff;font-size:16.5px;font-weight:700;letter-spacing:-.2px;
+    text-decoration:none;cursor:pointer;
+    font-family:inherit;
+    transition:background .15s ease, transform .05s ease;
+  }
+  .btn-naver:hover{background:var(--naver-dark);}
+  .btn-naver:active{transform:translateY(1px);}
+  .btn-naver svg{width:20px;height:20px;display:block;}
+
+  .notice{
+    margin:14px 0 0;font-size:12px;color:#9ca3af;line-height:1.6;text-align:center;
+  }
+
+  .flow{
+    display:flex;align-items:center;justify-content:center;gap:7px;
+    background:#f9fafb;border:1px dashed var(--line);border-radius:12px;
+    padding:13px 10px;margin:18px 0 0;font-size:12.5px;font-weight:600;color:#374151;
+  }
+  .flow .step{background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 9px;white-space:nowrap;}
+  .flow .step.on{border-color:rgba(3,199,90,.5);color:#059c43;background:#f2fdf7;}
+  .flow .arrow{color:#9ca3af;font-weight:700;}
+
+  ol.steps{list-style:none;margin:0;padding:0;counter-reset:s;}
+  ol.steps li{
+    counter-increment:s;position:relative;padding:0 0 14px 34px;font-size:13.5px;color:#374151;
+  }
+  ol.steps li:last-child{padding-bottom:0;}
+  ol.steps li::before{
+    content:counter(s);position:absolute;left:0;top:1px;
+    width:22px;height:22px;border-radius:50%;background:#eef1f4;color:#4b5563;
+    font-size:11.5px;font-weight:700;display:flex;align-items:center;justify-content:center;
+  }
+  ol.steps li b{display:block;font-size:13.5px;font-weight:700;color:var(--ink);margin-bottom:2px;}
+  ol.steps li span{font-size:12.5px;color:var(--sub);}
+
+  /* success */
+  .ok{display:flex;align-items:flex-start;gap:12px;}
+  .ok .ic{
+    flex:0 0 38px;width:38px;height:38px;border-radius:50%;background:#e9fbf1;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .ok .ic svg{width:19px;height:19px;display:block;}
+  .ok h3{margin:2px 0 6px;font-size:15.5px;font-weight:800;letter-spacing:-.3px;color:#08703a;}
+  .ok p{margin:0;font-size:13px;color:#4b5563;}
+  .chip{
+    display:inline-block;margin-top:12px;font-size:11.5px;font-weight:700;color:#08703a;
+    background:#e9fbf1;border-radius:999px;padding:5px 11px;
+  }
+
+  footer{margin-top:24px;text-align:center;font-size:11.5px;color:#9ca3af;line-height:1.75;letter-spacing:-.1px;}
+  footer .sep{color:#d1d5db;margin:0 7px;}
+  footer .fine{display:block;margin-top:2px;color:#b0b5bd;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="brand">
+    <div class="mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path fill="#ffffff" d="M16.273 12.845 7.376 0H0v24h7.727V11.155L16.624 24H24V0h-7.727z"/></svg>
+    </div>
+    <div class="name">japansaga <span>· 네이버 카페 연동</span></div>
+  </div>
+
+  <h1>일본 후쿠오카 맛집<em>(japansaga)</em><br>카페 글 관리 및 연동 페이지</h1>
+  <p class="lead">네이버 로그인으로 카페 쓰기 권한을 연결하면, 이 페이지에서 카페 글 작성과 관리를 진행할 수 있습니다.</p>
+
+  <div class="card" id="card-login">
+    <h2>네이버 계정으로 연결하기</h2>
+    <p class="p">아래 버튼을 누르면 네이버 로그인 화면으로 이동합니다.</p>
+
+    <a class="btn-naver" id="naver-login" href="https://nid.naver.com/oauth2.0/authorize?response_type=code&amp;client_id=lR_tngRvjoYZovRuo8dI&amp;redirect_uri=https%3A%2F%2Fsamsam09658-byte.github.io%2Ffukuoka-cafe-sync%2F&amp;state=banana" rel="noopener">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ffffff" d="M16.273 12.845 7.376 0H0v24h7.727V11.155L16.624 24H24V0h-7.727z"/></svg>
+      네이버 로그인
+    </a>
+
+    <p class="notice">연결에 사용하는 정보는 네이버 로그인 인증과 카페 권한 확인에만 쓰입니다.</p>
+
+    <div class="flow">
+      <span class="step on">1. 네이버 로그인으로 카페 권한 연결</span>
+      <span class="arrow">→</span>
+      <span class="step">2. 카페 글 작성/관리 연동</span>
+    </div>
+  </div>
+
+  <div class="card" id="card-done" hidden>
+    <div class="ok">
+      <div class="ic" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#03C75A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+      </div>
+      <div>
+        <h3>네이버 계정 연동 및 카페(japansaga) 쓰기 권한 연결이 완료되었습니다.</h3>
+        <p>이제 카페 글 작성과 관리 기능을 이용할 수 있습니다. 연결을 해제하려면 네이버 계정의 연결 관리에서 이 서비스를 삭제하시면 됩니다.</p>
+        <span class="chip">연결 상태 · 정상</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" id="card-error" hidden>
+    <div class="ok">
+      <div class="ic" aria-hidden="true" style="background:#fef2f2;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v5"/><circle cx="12" cy="16.5" r=".6" fill="#ef4444" stroke="none"/><circle cx="12" cy="12" r="9"/></svg>
+      </div>
+      <div>
+        <h3 style="color:#b91c1c;">네이버 로그인 연결이 완료되지 않았습니다.</h3>
+        <p>로그인을 다시 시도하시거나, 같은 문제가 계속되면 잠시 후 다시 시도해 주세요.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>이용 절차</h2>
+    <ol class="steps">
+      <li>
+        <b>네이버 로그인</b>
+        <span>‘네이버 로그인’ 버튼을 누르고 네이버 아이디로 인증합니다.</span>
+      </li>
+      <li>
+        <b>카페 권한 연결</b>
+        <span>카페(japansaga) 글 작성에 필요한 쓰기 권한을 연결합니다.</span>
+      </li>
+      <li>
+        <b>카페 글 작성·관리</b>
+        <span>연결이 끝나면 카페 게시판의 글 작성과 관리를 진행할 수 있습니다.</span>
+      </li>
+    </ol>
+  </div>
+
+  <footer>
+    일본 후쿠오카 맛집(japansaga)
+    <span class="sep">|</span> 네이버 로그인 API 연동
+    <span class="fine">이 페이지는 로그인 인증과 카페 권한 연결만 처리하며, 별도의 회원가입이나 개인정보 입력을 받지 않습니다.</span>
+  </footer>
+
+</div>
+
+<script>
+(function () {
+  var q = new URLSearchParams(window.location.search);
+  var code   = q.get('code');
+  var state  = q.get('state');
+  var err    = q.get('error');
+  var login  = document.getElementById('card-login');
+  var done   = document.getElementById('card-done');
+  var failed = document.getElementById('card-error');
+
+  function show(el) { el.hidden = false; }
+
+  if (code) {
+    // 인증 코드가 돌아온 경우: 연동 완료 상태를 보여줍니다.
+    login.hidden = true;
+    show(done);
+    document.title = '연동 완료 · 일본 후쿠오카 맛집(japansaga) 카페 글 관리 및 연동 페이지';
+  } else if (err) {
+    login.hidden = true;
+    show(failed);
+  } else {
+    // 아직 로그인 전: 안내 상태
+    show(login);
+  }
+})();
+</script>
+</body>
+</html>
